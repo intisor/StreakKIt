@@ -478,6 +478,7 @@
 
       <div class="sidebar-group">
         <div class="sidebar-title">Retention Moats</div>
+        <a href="#bandit-mad-libs" class="sidebar-item" style="color:#f59e0b;font-weight:700;">🎰 Bandit & Mad-Libs Matrix</a>
         <a href="#behavioral-contrast" class="sidebar-item">Behavioral Contrast Nudges</a>
         <a href="#red-chronometer" class="sidebar-item">Live Red Chronometer</a>
         <a href="#calendar-ui" class="sidebar-item">Monthly Calendar Grid</a>
@@ -1003,6 +1004,85 @@ LogicalDate = Intl.DateTimeFormat(userTimezone, ShiftedTimestamp)</code></pre>
       <section id="retention-moats">
         <h2>Retention Moats & Notifications</h2>
 
+        <h3 id="bandit-mad-libs">🎰 The Pre-LLM Secret: Multi-Armed Bandits &amp; Mad-Libs Matrix</h3>
+        <p class="lead-text">
+          Before modern LLMs, Duolingo famously scaled retention and notification open rates using <strong>Contextual Multi-Armed Bandits (Thompson Sampling)</strong> paired with a <strong>Mad-Libs Template Matrix</strong>. StreakKit implements this exact architecture out of the box with zero external dependencies.
+        </p>
+
+        <pre><code>[ Context Vectors: User streak count, consecutive ignored reminders, hours until midnight ]
+                                     │
+                                     ▼
+[ The Mad-Libs Template Matrix (Dozens of psychological slots) ]
+  • {Guilt_Hook}:   "These reminders don't seem to be working..."
+  • {Streak_Fear}:  "Your {N}-day streak is crying right now."
+  • {Passive_Agg}:  "We'll stop sending these if you don't care."
+                                     │
+                                     ▼
+[ Thompson Sampling Bandit Selector: Picks highest-converting angle per user ]</code></pre>
+
+        <div class="feature-grid" style="margin:20px 0;">
+          <div class="feature-card">
+            <div class="feature-card-icon">🎯</div>
+            <div class="feature-card-title">Structured Slots (Mad Libs)</div>
+            <div class="feature-card-desc">Never send static strings. Every message dynamically combines <code>{Emotional_Hook}</code> + <code>{Specific_Entity}</code> + <code>{Urgent_Consequence}</code> + <code>{Action_CTA}</code>.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card-icon">⚡</div>
+            <div class="feature-card-title">Context-Aware Escalation</div>
+            <div class="feature-card-desc">If a user ignores "friendly encouragement" 2–3 days in a row, the bandit automatically suppresses friendly nudges and escalates to existential guilt or passive-aggressive reverse psychology.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card-icon">📈</div>
+            <div class="feature-card-title">Continuous Thompson Learning</div>
+            <div class="feature-card-desc">Maintains Beta distributions (<code>Beta(α + opens, β + ignores)</code>) per user, learning and converging on the exact emotional angle that moves each individual.</div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Bandit Arm</th>
+                <th>Psychological Angle</th>
+                <th>Context Trigger / Escalation Rule</th>
+                <th>Mad-Libs Copy Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>FRIENDLY_NUDGE</strong></td>
+                <td>Positive reinforcement & small wins</td>
+                <td>Default for new streaks or consistent users. Suppressed if ignored ≥ 2 times.</td>
+                <td><em>"Small steps make giant habits! 🌟 Ready for a quick 3-minute session of French? Spend 2 minutes now to keep your streak glowing."</em></td>
+              </tr>
+              <tr>
+                <td><strong>STREAK_FEAR</strong></td>
+                <td>Direct loss aversion</td>
+                <td>Boosted when streak ≥ 14 days or hours until expiry ≤ 2.5 hours.</td>
+                <td><em>"💔 Your 24-day streak is crying right now. Your 24-day French streak is on the line! One quick session saves everything before midnight."</em></td>
+              </tr>
+              <tr>
+                <td><strong>EXISTENTIAL_GUILT</strong></td>
+                <td>Personal integrity & self-discipline</td>
+                <td>Escalated when consecutive ignored ≥ 2. Reminds user why they started.</td>
+                <td><em>"These reminders don’t seem to be working... It only takes 3 minutes to keep your word to yourself. Show up for your future self now."</em></td>
+              </tr>
+              <tr>
+                <td><strong>PASSIVE_AGGRESSIVE</strong></td>
+                <td>Duo's classic reverse psychology</td>
+                <td>Escalated when consecutive ignored ≥ 3. Reverse psychology breaks apathy.</td>
+                <td><em>"Fine. We’ll stop sending these if you don’t care. We won’t bother you anymore unless you prove us wrong right now. Prove us wrong in 60 seconds."</em></td>
+              </tr>
+              <tr>
+                <td><strong>URGENT_CONSEQUENCE</strong></td>
+                <td>Time-critical emergency panic</td>
+                <td>Heavily boosted when &lt; 1 hour remains before midnight.</td>
+                <td><em>"🚨 CARDIAC ARREST: CODE RED. Only 30 minutes remaining before your 18-day habit resets to 0! Emergency tap to preserve streak!"</em></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <h3 id="behavioral-contrast">Behavioral Contrast Nudges</h3>
         <p>
           StreakKit evaluates psychological contrast between leisurely distraction and neglected habits. It supports 4 psychological archetypes:
@@ -1169,6 +1249,32 @@ LogicalDate = Intl.DateTimeFormat(userTimezone, ShiftedTimestamp)</code></pre>
                 <td><span class="badge-method method-post">POST</span></td>
                 <td><code>/v1/gamification/config</code></td>
                 <td>Customizes heartsMax, heartsRefillIntervalMinutes, gemsBalance, and xpTargetDaily.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="api-bandit">🎰 Multi-Armed Bandit Endpoints</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge-method method-post">POST</span></td>
+                <td><code>/v1/notifications/bandit/select</code></td>
+                <td>Evaluates user context vector and returns Mad-Libs copy selected via Thompson Sampling.</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method method-post">POST</span></td>
+                <td><code>/v1/notifications/bandit/feedback</code></td>
+                <td>Ingests open / conversion feedback, updating the arm's <code>Beta(α, β)</code> distribution.</td>
+              </tr>
+              <tr>
+                <td><span class="badge-method method-get">GET</span></td>
+                <td><code>/v1/notifications/bandit/stats/:userId</code></td>
+                <td>Inspects real-time Alpha/Beta parameters, impressions, and conversions for all 5 arms.</td>
               </tr>
             </tbody>
           </table>
