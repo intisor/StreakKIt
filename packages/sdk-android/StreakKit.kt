@@ -918,4 +918,65 @@ object StreakKit {
             }
         })
     }
+
+    /**
+     * Multi-Armed Bandit with Thompson Sampling + Mad-Libs Matrix
+     * Evaluates context (streak, consecutive ignored, expiry) and selects the highest-converting copy.
+     */
+    fun selectBanditNotification(
+        userId: String = "user_default",
+        ruleSlug: String? = null,
+        consecutiveIgnoredCount: Int = 0,
+        onResult: ((title: String, body: String, arm: String) -> Unit)? = null
+    ) {
+        val payload = JSONObject().apply {
+            put("userId", userId)
+            if (ruleSlug != null) put("ruleSlug", ruleSlug)
+            put("consecutiveIgnoredCount", consecutiveIgnoredCount)
+        }
+        val req = Request.Builder()
+            .url("${endpoint.trimEnd('/')}/v1/notifications/bandit/select")
+            .header("Authorization", "Bearer $publicKey")
+            .header("Content-Type", "application/json")
+            .post(payload.toString().toRequestBody("application/json".toMediaType()))
+            .build()
+
+        httpClient.newCall(req).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {}
+            override fun onResponse(call: Call, response: Response) {
+                val json = try { JSONObject(response.body?.string() ?: "{}") } catch (_: Exception) { JSONObject() }
+                val notif = json.optJSONObject("notification")
+                val title = notif?.optString("title") ?: "Streak Reminder"
+                val body = notif?.optString("body") ?: "Keep your streak alive!"
+                val arm = notif?.optString("arm") ?: "FRIENDLY_NUDGE"
+                mainHandler.post { onResult?.invoke(title, body, arm) }
+            }
+        })
+    }
+
+    /**
+     * Ingests feedback for the Bandit algorithm (whether the notification converted into an app open).
+     */
+    fun feedbackBanditNotification(
+        userId: String = "user_default",
+        arm: String,
+        converted: Boolean
+    ) {
+        val payload = JSONObject().apply {
+            put("userId", userId)
+            put("arm", arm)
+            put("converted", converted)
+        }
+        val req = Request.Builder()
+            .url("${endpoint.trimEnd('/')}/v1/notifications/bandit/feedback")
+            .header("Authorization", "Bearer $publicKey")
+            .header("Content-Type", "application/json")
+            .post(payload.toString().toRequestBody("application/json".toMediaType()))
+            .build()
+
+        httpClient.newCall(req).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {}
+            override fun onResponse(call: Call, response: Response) {}
+        })
+    }
 }

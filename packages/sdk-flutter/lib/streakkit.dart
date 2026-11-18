@@ -279,4 +279,49 @@ class StreakKit {
     } catch (_) {}
     return null;
   }
+
+  /// Multi-Armed Bandit (Thompson Sampling) + Mad-Libs Matrix
+  /// Selects the highest-converting emotional notification copy based on user context.
+  static Future<Map<String, dynamic>?> selectBanditNotification({
+    String? ruleSlug,
+    int consecutiveIgnoredCount = 0,
+    String? userId,
+  }) async {
+    final uid = userId ?? currentUserId;
+    final url = Uri.parse("${endpoint.replaceAll(RegExp(r'/+$'), '')}/v1/notifications/bandit/select");
+    try {
+      final res = await http.post(
+        url,
+        headers: {"Authorization": "Bearer $publicKey", "Content-Type": "application/json"},
+        body: jsonEncode({
+          "userId": uid,
+          if (ruleSlug != null) "ruleSlug": ruleSlug,
+          "consecutiveIgnoredCount": consecutiveIgnoredCount,
+        }),
+      );
+      if (res.statusCode == 200) return jsonDecode(res.body) as Map<String, dynamic>;
+    } catch (_) {}
+    return null;
+  }
+
+  /// Ingests conversion feedback to update the Bandit's Beta distribution.
+  static Future<void> feedbackBanditNotification({
+    required String arm,
+    required bool converted,
+    String? userId,
+  }) async {
+    final uid = userId ?? currentUserId;
+    final url = Uri.parse("${endpoint.replaceAll(RegExp(r'/+$'), '')}/v1/notifications/bandit/feedback");
+    try {
+      await http.post(
+        url,
+        headers: {"Authorization": "Bearer $publicKey", "Content-Type": "application/json"},
+        body: jsonEncode({
+          "userId": uid,
+          "arm": arm,
+          "converted": converted,
+        }),
+      );
+    } catch (_) {}
+  }
 }

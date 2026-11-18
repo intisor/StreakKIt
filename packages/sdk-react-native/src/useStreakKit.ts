@@ -208,6 +208,49 @@ class StreakKitClient {
     } catch (_) {}
     return null;
   }
+
+  /**
+   * Multi-Armed Bandit with Thompson Sampling + Mad-Libs Matrix
+   */
+  async selectBanditNotification(
+    options: { ruleSlug?: string; consecutiveIgnoredCount?: number },
+    userId?: string
+  ): Promise<any | null> {
+    const uid = userId || this.userId;
+    try {
+      const res = await fetch(`${this.endpoint}/v1/notifications/bandit/select`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.publicKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userId: uid, ...options }),
+      });
+      if (res.ok) return await res.json();
+    } catch (_) {}
+    return null;
+  }
+
+  /**
+   * Ingests feedback for the Bandit algorithm.
+   */
+  async feedbackBanditNotification(
+    arm: string,
+    converted: boolean,
+    userId?: string
+  ): Promise<void> {
+    const uid = userId || this.userId;
+    try {
+      await fetch(`${this.endpoint}/v1/notifications/bandit/feedback`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.publicKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userId: uid, arm, converted }),
+      });
+    } catch (_) {}
+  }
 }
 
 export const StreakKit = new StreakKitClient();

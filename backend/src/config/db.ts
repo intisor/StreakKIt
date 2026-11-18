@@ -230,6 +230,19 @@ class SqliteAdapter implements DbAdapter {
         updated_at TEXT NOT NULL DEFAULT (datetime('now')),
         UNIQUE(tenant_id, external_user_id)
       );
+
+      CREATE TABLE IF NOT EXISTS bandit_arm_stats (
+        id TEXT PRIMARY KEY,
+        tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL,
+        arm TEXT NOT NULL,
+        alpha REAL NOT NULL DEFAULT 1.0,
+        beta REAL NOT NULL DEFAULT 1.0,
+        impressions INTEGER NOT NULL DEFAULT 0,
+        conversions INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE(tenant_id, user_id, arm)
+      );
     `);
 
     // Safely apply alterations for existing database instances

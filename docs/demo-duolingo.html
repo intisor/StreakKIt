@@ -461,6 +461,39 @@
         </div>
       </div>
 
+      <!-- Panel 1.5: Multi-Armed Bandit & Mad-Libs Simulator -->
+      <div class="panel-card" style="border: 1px solid rgba(245, 158, 11, 0.4);">
+        <div class="panel-title" style="color: #f59e0b;">🎰 Multi-Armed Bandit &amp; Mad-Libs Matrix</div>
+        <div class="panel-desc">Duolingo's classic algorithm: Context vectors + Thompson sampling on Beta distributions + Mad-Libs slots:</div>
+        
+        <div style="background: #020617; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+            <span style="font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Bandit Selected Arm:</span>
+            <span id="banditArmBadge" style="font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; background: rgba(59,130,246,0.2); color: #60a5fa;">FRIENDLY_NUDGE</span>
+          </div>
+          <div style="font-weight: 800; color: #f8fafc; font-size: 13.5px; margin-bottom: 4px;" id="banditNotifTitle">Small steps make giant habits! 🌟</div>
+          <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.4;" id="banditNotifBody">Ready for a quick 3-minute session of French? Spend 2 minutes now to keep your streak glowing.</div>
+          <div style="margin-top: 8px; font-size: 11px; color: #f59e0b; font-weight: 600;" id="banditReason">Context: 0 ignored reminders (Standard friendly nudge)</div>
+        </div>
+
+        <div class="btn-group" style="margin-bottom: 10px;">
+          <button class="action-btn btn-amber" onclick="simulateBanditIgnore()">
+            ❌ Ignore Reminder (+1 Ignored)
+          </button>
+          <button class="action-btn btn-primary" onclick="simulateBanditConvert()">
+            ✓ Open / Convert (+1 Alpha)
+          </button>
+          <button class="action-btn btn-outline" onclick="resetBandit()">
+            ↺ Reset Bandit
+          </button>
+        </div>
+
+        <div style="font-size: 11.5px; color: #94a3b8; line-height: 1.5;">
+          <strong>Consecutive Ignored:</strong> <span id="banditIgnoredCount">0</span><br>
+          <strong>Thompson Beta State:</strong> Friendly: <span id="statFriendly">α:1 β:1</span> | Fear: <span id="statFear">α:1 β:1</span> | Passive-Agg: <span id="statPassive">α:1 β:1</span> | Guilt: <span id="statGuilt">α:1 β:1</span>
+        </div>
+      </div>
+
       <!-- Panel 2: Drop-In Code Integration -->
       <div class="panel-card">
         <div class="panel-title">⚡ 3-Line Drop-In SDK</div>
@@ -593,6 +626,110 @@ StreakKit.showDuolingoPath(this, "daily_lesson", flag = "🇳🇬", unitTitle = 
       alert("🕊️ STREAK AMNESTY CAMPAIGN TRIGGERED:\n'Welcome back! Your broken 14-day streak has been resurrected free of charge for the next 48 hours!'");
       streak = 14;
       updateUi();
+    }
+
+    // Multi-Armed Bandit & Mad-Libs Matrix Simulation
+    var banditIgnored = 0;
+    var banditArms = {
+      FRIENDLY_NUDGE: { alpha: 1, beta: 1 },
+      STREAK_FEAR: { alpha: 1, beta: 1 },
+      EXISTENTIAL_GUILT: { alpha: 1, beta: 1 },
+      PASSIVE_AGGRESSIVE: { alpha: 1, beta: 1 },
+      URGENT_CONSEQUENCE: { alpha: 1, beta: 1 }
+    };
+
+    var banditCopies = {
+      FRIENDLY_NUDGE: {
+        title: "Small steps make giant habits! 🌟",
+        body: "Ready for a quick 3-minute session of French? Spend 2 minutes now to keep your streak glowing.",
+        badgeColor: "rgba(59,130,246,0.2)",
+        textColor: "#60a5fa"
+      },
+      STREAK_FEAR: {
+        title: "💔 Your " + (streak || 14) + "-day streak is crying right now.",
+        body: "Your " + (streak || 14) + "-day French streak is on the line! One quick session saves everything before midnight.",
+        badgeColor: "rgba(239,68,68,0.2)",
+        textColor: "#f87171"
+      },
+      EXISTENTIAL_GUILT: {
+        title: "These reminders don’t seem to be working...",
+        body: "It only takes 3 minutes to keep your word to yourself. Show up for your future self now.",
+        badgeColor: "rgba(168,85,247,0.2)",
+        textColor: "#c084fc"
+      },
+      PASSIVE_AGGRESSIVE: {
+        title: "Fine. We’ll stop sending these if you don't care.",
+        body: "We won’t bother you anymore unless you prove us wrong right now. Prove us wrong in 60 seconds.",
+        badgeColor: "rgba(245,158,11,0.2)",
+        textColor: "#fbbf24"
+      },
+      URGENT_CONSEQUENCE: {
+        title: "🚨 CARDIAC ARREST: CODE RED.",
+        body: "Only 30 minutes remaining before your streak resets to 0! Emergency tap to preserve streak!",
+        badgeColor: "rgba(220,38,38,0.3)",
+        textColor: "#ef4444"
+      }
+    };
+
+    function updateBanditDisplay(arm, reason) {
+      var copy = banditCopies[arm];
+      if (arm === 'STREAK_FEAR') {
+        copy.title = "💔 Your " + (streak || 14) + "-day streak is crying right now.";
+        copy.body = "Your " + (streak || 14) + "-day French streak is on the line! One quick session saves everything before midnight.";
+      }
+      document.getElementById('banditArmBadge').textContent = arm;
+      document.getElementById('banditArmBadge').style.background = copy.badgeColor;
+      document.getElementById('banditArmBadge').style.color = copy.textColor;
+      document.getElementById('banditNotifTitle').textContent = copy.title;
+      document.getElementById('banditNotifBody').textContent = copy.body;
+      document.getElementById('banditReason').textContent = reason;
+      document.getElementById('banditIgnoredCount').textContent = banditIgnored;
+
+      document.getElementById('statFriendly').textContent = "α:" + banditArms.FRIENDLY_NUDGE.alpha + " β:" + banditArms.FRIENDLY_NUDGE.beta;
+      document.getElementById('statFear').textContent = "α:" + banditArms.STREAK_FEAR.alpha + " β:" + banditArms.STREAK_FEAR.beta;
+      document.getElementById('statPassive').textContent = "α:" + banditArms.PASSIVE_AGGRESSIVE.alpha + " β:" + banditArms.PASSIVE_AGGRESSIVE.beta;
+      document.getElementById('statGuilt').textContent = "α:" + banditArms.EXISTENTIAL_GUILT.alpha + " β:" + banditArms.EXISTENTIAL_GUILT.beta;
+    }
+
+    function simulateBanditIgnore() {
+      banditIgnored++;
+      var currentArm = document.getElementById('banditArmBadge').textContent;
+      if (banditArms[currentArm]) {
+        banditArms[currentArm].beta++;
+      }
+
+      var chosenArm = 'FRIENDLY_NUDGE';
+      var reason = 'Context: ' + banditIgnored + ' ignored reminder(s)';
+
+      if (banditIgnored >= 3) {
+        chosenArm = Math.random() > 0.4 ? 'PASSIVE_AGGRESSIVE' : 'EXISTENTIAL_GUILT';
+        reason = '⚡ ESCALATION: User ignored ' + banditIgnored + ' reminders in a row -> Bandit suppressed friendly nudges and escalated to Reverse Psychology!';
+      } else if (banditIgnored === 2) {
+        chosenArm = Math.random() > 0.5 ? 'EXISTENTIAL_GUILT' : 'STREAK_FEAR';
+        reason = '⚡ ESCALATION: 2 consecutive ignores -> Escalated to Loss Aversion & Guilt';
+      } else if (banditIgnored === 1) {
+        chosenArm = 'STREAK_FEAR';
+        reason = 'Context: 1 ignore -> Shifted focus to streak preservation';
+      }
+
+      updateBanditDisplay(chosenArm, reason);
+    }
+
+    function simulateBanditConvert() {
+      var currentArm = document.getElementById('banditArmBadge').textContent;
+      if (banditArms[currentArm]) {
+        banditArms[currentArm].alpha++;
+      }
+      banditIgnored = 0;
+      updateBanditDisplay(currentArm, '✓ CONVERSION: User opened app! Arm ' + currentArm + ' rewarded with +1 Alpha in Beta distribution.');
+    }
+
+    function resetBandit() {
+      banditIgnored = 0;
+      for (var k in banditArms) {
+        banditArms[k] = { alpha: 1, beta: 1 };
+      }
+      updateBanditDisplay('FRIENDLY_NUDGE', 'Context: 0 ignored reminders (Standard friendly nudge)');
     }
 
     updateUi();
