@@ -291,3 +291,8 @@ The system is tested across **10 distinct automated test suites**:
 - **Moat Routes & Streak Amnesty E2E Tests (`moat-routes.e2e.test.ts`):** 6/6 passed.
 - **Duolingo-in-a-Box Gamification Engine Tests (`gamification.test.ts`):** 5/5 passed.
 - **Total:** **68 / 68 automated tests passing with 100% success.**
+
+
+---
+
+Built by [INTITECH](https://intitech.dev/) · [github.com/intisor](https://github.com/intisor)
