@@ -1,4 +1,14 @@
-# StreakKit Architecture & Developer Documentation (2026 Edition)
+<p align="center">
+  <img src="./assets/hero-banner.svg" alt="StreakKit — Code-First Zero-Dashboard Streak Infrastructure" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://intisor.github.io/StreakKIt/"><img src="https://img.shields.io/badge/Docs-GitHub%20Pages-09090b?style=flat-square&labelColor=09090b&color=22c55e" alt="Docs" /></a>
+  <img src="https://img.shields.io/badge/Stack-TypeScript%20%7C%20SQLite-09090b?style=flat-square&labelColor=09090b&color=27272a" alt="Stack" />
+  <a href="https://intitech.dev/"><img src="https://img.shields.io/badge/Built%20by-INTITECH-09090b?style=flat-square&labelColor=09090b&color=27272a" alt="INTITECH" /></a>
+</p>
+
+# StreakKit Architecture &amp; Developer Documentation (2026 Edition)
 
 > **StreakKit** is a code-first, zero-dashboard gamification and streak infrastructure engine designed for mobile and web applications. It replaces $299/month platforms (like Trophy.so) with deterministic local-first state machines, universal embed UI, and pure SDK configuration.
 >
